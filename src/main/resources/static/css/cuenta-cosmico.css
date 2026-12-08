@@ -731,7 +731,9 @@ body.account-home-page #servicios.services-section > .text-center { margin-botto
 body.account-home-page #servicios.services-section .custom-service-pills { margin-bottom:2rem!important; }
 .pu-admin-form-card.pu-service-form { background:linear-gradient(145deg,#f0f6ff,#e7efff);border:1px solid rgba(255,255,255,.92);border-radius:22px; }
 .pu-service-form .form-control,.pu-service-form .form-select { border-radius:12px; }
-.pu-service-form .pu-service-state { display:flex;align-items:center;gap:.65rem;padding:.8rem 1rem;background:rgba(255,255,255,.58);border:1px solid #d8e3f5;border-radius:14px; }
+.pu-service-form .pu-service-state { display:flex;box-sizing:border-box;width:100%;max-width:100%;align-items:center;gap:.65rem;margin-left:0;padding:.8rem 1rem;background:rgba(255,255,255,.58);border:1px solid #d8e3f5;border-radius:14px; }
+.pu-service-form .pu-service-state .form-check-input { flex:0 0 auto;margin:0; }
+.pu-service-form .pu-service-state .form-check-label { margin:0; }
 .pu-service-form .form-check-input:checked { background-color:#20cbd0;border-color:#20cbd0; }
 .pu-service-form .pu-service-image-preview { display:block;max-width:min(100%,360px);max-height:180px;margin-top:.7rem;object-fit:cover;border:2px solid white;border-radius:14px;box-shadow:0 6px 18px #183a7026; }
 .pu-service-form .btn-outline-secondary { border-radius:999px;padding-inline:1.25rem; }

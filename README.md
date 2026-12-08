@@ -5,9 +5,9 @@ Migración del sistema Java web a **Spring Boot 3.5.16**, Java 17, Maven, Spring
 ## Requisitos y puesta en marcha
 
 1. Java 17 y MySQL.
-2. Crear/usar el esquema `PetsUniverse` ejecutando el SQL original del proyecto. La aplicación usa los nombres de tablas y columnas de ese esquema y `ddl-auto=validate`; no crea ni elimina tablas.
+2. Crear/usar el esquema `PetsUniverse` ejecutando el SQL original del proyecto. La aplicación usa los nombres de tablas y columnas de ese esquema y `ddl-auto=validate`; Flyway baselínea el esquema existente en V2 y aplica las migraciones nuevas antes de validar JPA.
 3. En desarrollo local se usa el perfil `local`, que conserva la conexión habitual a `localhost:3307/PetsUniverse` con `root` y contraseña vacía; puedes sobrescribirla con `DB_URL`, `DB_USER` y `DB_PASSWORD`. En producción activa `SPRING_PROFILES_ACTIVE=prod` y define esas tres variables obligatoriamente.
-4. En instalaciones donde `cita.id_cita` no sea autoincremental, ejecutar una sola vez `src/main/resources/db/migration/V1__ajustes_citas_sin_cobro.sql`. Es un script de compatibilidad para el esquema existente, no un ejecutor automático de migraciones.
+4. En bases ya existentes, Flyway toma V2 como línea base y ejecuta automáticamente V3, que agrega el estado de lectura de las notificaciones. La migración comprueba si la columna ya existe para admitir instalaciones donde se aplicó manualmente. En instalaciones nuevas, importar primero el esquema SQL original.
 5. Abrir `pom.xml` como proyecto Maven en IntelliJ y ejecutar `com.example.petsuniverse.PetsUniverseApplication`, o compilar con `mvn -DskipTests package`. La aplicación queda en <http://localhost:8081/>.
 
 ### Configurar y usar recuperación de contraseña
