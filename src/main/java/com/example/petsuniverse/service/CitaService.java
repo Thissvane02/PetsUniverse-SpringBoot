@@ -27,6 +27,7 @@ public class CitaService extends CrudService<Cita, Integer> {
         }
         if (anterior == null) {
             notificaciones.enviarAvisoVeterinario(guardada, "Nueva cita asignada");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Nueva cita agendada");
             return guardada;
         }
 
@@ -34,19 +35,24 @@ public class CitaService extends CrudService<Cita, Integer> {
         if (reasignada) {
             notificaciones.enviarAvisoVeterinario(anterior, "Cita reasignada a otro profesional");
             notificaciones.enviarAvisoVeterinario(guardada, "Nueva cita asignada");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Veterinario de la cita actualizado");
             return guardada;
         }
 
         boolean cancelada = estaCancelada(guardada) && !estaCancelada(anterior);
         if (cancelada) {
             notificaciones.enviarAvisoVeterinario(guardada, "Cita cancelada");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Cita cancelada");
         } else if (!java.util.Objects.equals(anterior.getFecha(), guardada.getFecha())
                 || !java.util.Objects.equals(anterior.getHora(), guardada.getHora())) {
             notificaciones.enviarAvisoVeterinario(guardada, "Cita reprogramada");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Cita reprogramada");
         } else if (!estado(anterior).equalsIgnoreCase(estado(guardada))) {
             notificaciones.enviarAvisoVeterinario(guardada, "Estado de cita actualizado");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Estado de la cita actualizado");
         } else if (!mismoServicio(anterior, guardada) || !mismaMascota(anterior, guardada)) {
             notificaciones.enviarAvisoVeterinario(guardada, "Cita actualizada");
+            notificaciones.enviarAvisoUsuario(titular(guardada), guardada, "Cita actualizada");
         }
         return guardada;
     }
@@ -55,7 +61,10 @@ public class CitaService extends CrudService<Cita, Integer> {
     public void eliminar(Integer id) {
         Cita anterior = citas.findById(id).orElse(null);
         super.eliminar(id);
-        if (anterior != null) notificaciones.enviarAvisoVeterinario(anterior, "Cita cancelada");
+        if (anterior != null) {
+            notificaciones.enviarAvisoVeterinario(anterior, "Cita cancelada");
+            notificaciones.enviarAvisoUsuario(titular(anterior), anterior, "Cita cancelada");
+        }
     }
 
     private boolean mismoVeterinario(Cita a, Cita b) {
@@ -84,5 +93,9 @@ public class CitaService extends CrudService<Cita, Integer> {
     private String estado(Cita cita) {
         return cita.getEstadoCita() == null || cita.getEstadoCita().getNombreEstado() == null
                 ? "" : cita.getEstadoCita().getNombreEstado();
+    }
+
+    private com.example.petsuniverse.entity.Usuario titular(Cita cita) {
+        return cita == null || cita.getMascota() == null ? null : cita.getMascota().getUsuario();
     }
 }

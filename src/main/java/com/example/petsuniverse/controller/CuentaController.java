@@ -93,8 +93,9 @@ public class CuentaController {
             model.addAttribute("usuarioIniciales", iniciales(nombre, apellido));
             model.addAttribute("usuarioNombreSeguro", nombre.isEmpty() ? "Usuario" : nombre);
             model.addAttribute("usuarioApellidoSeguro", apellido);
-            model.addAttribute("notificacionesUsuario", notificaciones.findByUsuario(
-                    id, org.springframework.data.domain.PageRequest.of(0, 5)));
+            var recientes = notificaciones.findByUsuario(id, org.springframework.data.domain.PageRequest.of(0, 5));
+            model.addAttribute("notificacionesUsuario", recientes);
+            model.addAttribute("notificacionesNoLeidas", notificaciones.contarNoLeidasDeUsuario(id));
             model.addAttribute("tieneFotoPerfil", tieneFotoPerfil(id));
         });
     }
@@ -110,8 +111,9 @@ public class CuentaController {
         model.addAttribute("usuarioIniciales", iniciales(nombre, apellido));
         model.addAttribute("usuarioNombreSeguro", nombre.isEmpty() ? "Usuario" : nombre);
         model.addAttribute("usuarioApellidoSeguro", apellido);
-        model.addAttribute("notificacionesUsuario", notificaciones.findByUsuario(
-                id, org.springframework.data.domain.PageRequest.of(0, 5)));
+        var recientes = notificaciones.findByUsuario(id, org.springframework.data.domain.PageRequest.of(0, 5));
+        model.addAttribute("notificacionesUsuario", recientes);
+        model.addAttribute("notificacionesNoLeidas", notificaciones.contarNoLeidasDeUsuario(id));
         List<CategoriaLanding> categoriasLanding = new ArrayList<>();
         categoriasLanding.add(new CategoriaLanding(0, "Medicina General"));
         categoriasLanding.add(new CategoriaLanding(1, "Prevención & Estética"));
@@ -392,6 +394,15 @@ public class CuentaController {
                 && cita.getHora().isAfter(LocalTime.now(java.time.ZoneId.of("America/Bogota")))));
     }
 
+    @PostMapping("/notificaciones/{id}/leida")
+    public ResponseEntity<Void> marcarNotificacionLeida(HttpSession session,
+            @org.springframework.web.bind.annotation.PathVariable("id") Integer id) {
+        Integer usuarioId = userId(session);
+        if (usuarioId == null) return ResponseEntity.notFound().build();
+        notificaciones.marcarLeidaDeUsuario(id, usuarioId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/citas/{id}/cancelar")
     public String cancelarCita(HttpSession session, @org.springframework.web.bind.annotation.PathVariable("id") Integer id,
                                RedirectAttributes redirect) {
@@ -399,6 +410,8 @@ public class CuentaController {
             Cita cancelada = agendamiento.cancelar(userId(session), id);
             log.info("El usuario {} canceló la cita {}", userId(session), id);
             notificacionCita.enviarAvisoVeterinario(cancelada, "Cita cancelada por el cliente");
+            var entrega = notificacionCita.enviarAvisoUsuario(cancelada.getMascota().getUsuario(), cancelada, "Cita cancelada");
+            if (!entrega.detalle().isBlank()) redirect.addFlashAttribute("avisoNotificacion", entrega.detalle());
             redirect.addFlashAttribute("mensaje", "La cita se canceló correctamente.");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
@@ -417,6 +430,8 @@ public class CuentaController {
         try {
             Cita reprogramada = agendamiento.reprogramar(userId(session), id, fecha, hora);
             notificacionCita.enviarAvisoVeterinario(reprogramada, "Cita reprogramada por el cliente");
+            var entrega = notificacionCita.enviarAvisoUsuario(reprogramada.getMascota().getUsuario(), reprogramada, "Cita reprogramada");
+            if (!entrega.detalle().isBlank()) redirect.addFlashAttribute("avisoNotificacion", entrega.detalle());
             redirect.addFlashAttribute("mensaje", "La cita se reprogramó correctamente.");
         } catch (IllegalArgumentException | IllegalStateException | java.time.DateTimeException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());

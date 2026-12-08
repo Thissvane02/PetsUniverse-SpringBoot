@@ -29,6 +29,9 @@ public class Notificacion {
     @Column(name = "mensaje", nullable = false, length = 255)
     private String mensaje;
 
+    @Column(name = "leida", nullable = false)
+    private boolean leida;
+
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "tipo_notificacion_id_tipo_notificacion", nullable = false)
     @NotNull(message = "Seleccione una opción.")

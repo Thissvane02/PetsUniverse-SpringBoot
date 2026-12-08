@@ -46,15 +46,22 @@ public class NotificacionCitaService {
     }
 
     public Entrega enviarConfirmacion(Usuario usuario, Cita cita) {
+        return enviarAvisoUsuario(usuario, cita, "Confirmación de cita");
+    }
+
+    public Entrega enviarAvisoUsuario(Usuario usuario, Cita cita, String asunto) {
+        if (usuario == null || cita == null) return new Entrega(false, false, "No se encontraron los datos del destinatario o de la cita.");
         var preferencia = preferencias.consultar(usuario.getIdUsuario());
-        String detalle = "La solicitud para " + cita.getMascota().getNombre() + " quedó registrada para el "
+        String estado = cita.getEstadoCita() == null ? "" : cita.getEstadoCita().getNombreEstado();
+        String detalle = asunto + ". Mascota: " + cita.getMascota().getNombre() + ". Fecha y hora: "
                 + cita.getFecha().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " a las "
                 + cita.getHora().format(DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("es-CO")))
-                + ". Servicio: " + cita.getServicio().getDescripcion() + ". Estado: "
-                + cita.getEstadoCita().getNombreEstado() + ".";
+                + ". Servicio: " + cita.getServicio().getDescripcion()
+                + (estado.isBlank() ? "." : ". Estado: " + estado + ".")
+                + " Puedes consultar más detalles en Mis Citas de Pets Universe.";
         boolean correo = false, whatsapp = false;
         if (preferencia.recibeCorreo() && usuario.getEmail() != null && !usuario.getEmail().isBlank()) {
-            correo = enviarCorreo(usuario.getEmail(), detalle);
+            correo = enviarCorreo(usuario.getEmail(), asunto + " · Pets Universe", detalle);
         }
         if (preferencia.recibeWhatsapp() && usuario.getNumTelefono() != null && !usuario.getNumTelefono().isBlank()) {
             whatsapp = enviarWhatsapp(usuario.getNumTelefono(), "Hola " + usuario.getNombre() + ". " + detalle);
@@ -105,13 +112,13 @@ public class NotificacionCitaService {
         }
     }
 
-    private boolean enviarCorreo(String destino, String detalle) {
+    private boolean enviarCorreo(String destino, String asunto, String detalle) {
         if (!correoHabilitado) return false;
         try {
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(destino);
-            message.setSubject("Confirmación de cita · Pets Universe");
-            message.setText(detalle + " Puedes consultar el estado desde Mis Citas.");
+            message.setSubject(asunto);
+            message.setText(detalle);
             mailSender.send(message);
             return true;
         } catch (RuntimeException ex) {

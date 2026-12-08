@@ -12,7 +12,7 @@
   <link rel="stylesheet" th:href="@{/css/modal-acceso.css(v=2)}">
   <link rel="stylesheet" th:href="@{/css/app.css(v=2)}">
   <link rel="stylesheet" th:href="@{/css/admin-cosmico.css(v=4)}">
-  <link rel="stylesheet" th:href="@{/css/cuenta-cosmico.css(v=9)}">
+  <link rel="stylesheet" th:href="@{/css/cuenta-cosmico.css(v=10)}">
 </head>
 <body>
 <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark pets-navbar">
@@ -79,17 +79,31 @@
     <div class="collapse navbar-collapse" id="navbarNavUsuario" th:if="${rutaActual == '/cuenta'}">
       <ul class="navbar-nav ms-auto align-items-center gap-1">
         <li class="nav-item dropdown">
-          <button class="nav-link btn btn-link position-relative pu-notification-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir notificaciones">
+          <button class="nav-link btn btn-link position-relative pu-notification-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Abrir notificaciones">
             <i class="bi bi-bell fs-5" aria-hidden="true"></i>
-            <span class="pu-notification-count" th:if="${notificacionesUsuario != null and !#lists.isEmpty(notificacionesUsuario)}" th:text="${#lists.size(notificacionesUsuario)}">0</span>
+            <span class="pu-notification-count" data-notification-count th:if="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0}" th:text="${notificacionesNoLeidas}">0</span>
           </button>
           <div class="dropdown-menu dropdown-menu-end pu-notification-menu p-0">
-            <div class="px-3 py-2 border-bottom"><strong>Notificaciones</strong><small class="d-block text-muted" th:text="|${notificacionesUsuario == null ? 0 : #lists.size(notificacionesUsuario)} recientes|">0 recientes</small></div>
+            <div class="px-3 py-2 border-bottom"><strong>Notificaciones</strong><small class="d-block text-muted" data-notification-unread-label th:text="|${notificacionesNoLeidas == null ? 0 : notificacionesNoLeidas} sin leer|">0 sin leer</small></div>
             <p class="px-3 py-3 mb-0 text-muted small" th:if="${notificacionesUsuario == null or #lists.isEmpty(notificacionesUsuario)}">No tienes notificaciones por ahora.</p>
-            <a class="dropdown-item px-3 py-2 border-bottom pu-notification-item" th:each="notificacion : ${notificacionesUsuario}" th:href="@{/cuenta/citas}">
-              <strong class="d-block" th:text="${notificacion.asunto}">Aviso</strong>
-              <span class="small text-muted" th:text="${notificacion.mensaje}">Detalle</span>
-            </a>
+            <details class="pu-notification-item" th:each="notificacion : ${notificacionesUsuario}"
+                     th:classappend="${!notificacion.leida} ? ' is-unread' : ''"
+                     th:attr="data-notification-id=${notificacion.idNotificacion}">
+              <summary class="px-3 py-2 border-bottom">
+                <span class="pu-notification-unread-dot" th:if="${!notificacion.leida}" aria-label="Sin leer"></span>
+                <strong class="d-block" th:text="${notificacion.asunto}">Aviso</strong>
+                <span class="small text-muted pu-notification-preview" th:text="${notificacion.mensaje}">Detalle</span>
+              </summary>
+              <div class="pu-notification-detail px-3 py-2">
+                <span class="pu-notification-type" th:text="${notificacion.tipoNotificacion.nombreTipo}">Tipo</span>
+                <p class="small mb-2" th:text="${notificacion.mensaje}">Descripción detallada</p>
+                <small class="d-block text-muted mb-2" th:text="|Cita del ${#temporals.format(notificacion.cita.fecha, 'dd/MM/yyyy')}|">Fecha de cita</small>
+                <form th:action="@{/cuenta/notificaciones/{id}/leida(id=${notificacion.idNotificacion})}" method="post" data-mark-notification-read>
+                  <button type="submit" class="pu-notification-read-button" th:if="${!notificacion.leida}">Marcar como leída</button>
+                  <span class="pu-notification-read-label" th:if="${notificacion.leida}"><i class="bi bi-check2-all" aria-hidden="true"></i> Leída</span>
+                </form>
+              </div>
+            </details>
           </div>
         </li>
         <li class="nav-item dropdown ms-lg-2">
@@ -111,7 +125,6 @@
     </div>
   </div>
 </nav>
-
 <aside th:fragment="userAccountSidebar(activePage)" class="pu-account-sidebar" aria-label="Menú de mi cuenta">
   <div class="pu-account-identity">
     <span class="pu-account-avatar" th:text="|${#strings.substring(currentUser.nombre, 0, 1)}${#strings.substring(currentUser.apellido, 0, 1)}|">PR</span>
@@ -252,6 +265,33 @@
   <script th:src="@{/js/action-confirm.js(v=2)}" defer></script>
   <script th:src="@{/js/account-menu.js}" defer></script>
   <script th:src="@{/js/time-picker.js(v=4)}" defer></script>
+  <script>
+    document.querySelectorAll('[data-mark-notification-read]').forEach(form => form.addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
+        if (!response.ok) return;
+        const card = form.closest('[data-notification-id]');
+        if (!card || !card.classList.contains('is-unread')) return;
+        card.classList.remove('is-unread');
+        card.querySelector('.pu-notification-unread-dot')?.remove();
+        const button = form.querySelector('button');
+        if (button) button.outerHTML = '<span class="pu-notification-read-label"><i class="bi bi-check2-all" aria-hidden="true"></i> Leída</span>';
+        const badge = document.querySelector('[data-notification-count]');
+        if (badge) {
+          const remaining = Math.max(0, Number(badge.textContent) - 1);
+          if (remaining) badge.textContent = String(remaining); else badge.remove();
+        }
+        const label = document.querySelector('[data-notification-unread-label]');
+        if (label) label.textContent = `${Math.max(0, Number(label.textContent.match(/\d+/)?.[0] || 0) - 1)} sin leer`;
+      } catch (error) {
+        console.warn('No se pudo actualizar el estado de lectura de la notificación.');
+      }
+    }));
+    document.querySelectorAll('.pu-notification-item').forEach(item => item.addEventListener('toggle', () => {
+      if (item.open && item.classList.contains('is-unread')) item.querySelector('[data-mark-notification-read]')?.requestSubmit();
+    }));
+  </script>
 </th:block>
 </body>
 </html>

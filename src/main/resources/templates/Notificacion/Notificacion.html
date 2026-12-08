@@ -17,15 +17,14 @@
   <div class="table-responsive bg-white rounded shadow-sm">
     <table class="table table-hover align-middle mb-0">
       <thead>
-        <tr><th>ID</th><th>Asunto</th><th>Mensaje</th><th>Tipo de notificación</th><th>Cita</th><th class="text-end">Acciones</th></tr>
+        <tr><th>Asunto</th><th>Mensaje</th><th>Tipo de notificación</th><th>Cita</th><th class="text-end">Acciones</th></tr>
       </thead>
       <tbody>
         <tr th:each="o : ${lista}">
-          <td th:text="${o.idNotificacion}"></td>
           <td th:text="${o.asunto}"></td>
           <td th:text="${o.mensaje}"></td>
           <td th:text="${o.tipoNotificacion.nombreTipo}"></td>
-          <td th:text="${'Cita #' + o.cita.idCita + ' - ' + o.cita.fecha}"></td>
+          <td th:text="${#temporals.format(o.cita.fecha, 'dd/MM/yyyy')}"></td>
           <td class="text-end">
             <a th:href="@{/notificacion/editar/{id}(id=${o.idNotificacion})}" class="pu-user-action pu-user-action-edit" title="Editar registro" aria-label="Editar registro"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
             <form th:action="@{/notificacion/eliminar/{id}(id=${o.idNotificacion})}" method="post" class="d-inline"
@@ -35,7 +34,7 @@
           </td>
         </tr>
         <tr th:if="${#lists.isEmpty(lista)}">
-          <td colspan="6" class="text-center text-muted py-4">No hay registros.</td>
+          <td colspan="5" class="text-center text-muted py-4">No hay registros.</td>
         </tr>
       </tbody>
     </table>
