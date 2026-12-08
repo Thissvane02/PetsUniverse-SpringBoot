@@ -81,6 +81,10 @@
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script>
+  if (window.location.hash === '#crearMascota') {
+    const modal = document.getElementById('crearMascota');
+    if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
+  }
   document.querySelectorAll('.pu-pet-breed').forEach(select => select.addEventListener('change', () => {
     const selected = select.options[select.selectedIndex];
     select.closest('.modal-body')?.querySelector('.pu-selected-species')?.replaceChildren(document.createTextNode(selected?.dataset.especie || 'Se determina según la raza seleccionada.'));

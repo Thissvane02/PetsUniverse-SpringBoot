@@ -17,23 +17,22 @@
   <div class="table-responsive bg-white rounded shadow-sm">
     <table class="table table-hover align-middle mb-0">
       <thead>
-        <tr><th>ID</th><th>Nombre</th><th>Documento</th><th>Correo</th><th>Teléfono</th><th>Fecha de nacimiento</th><th>Licencia profesional</th><th>Estado</th><th>Firma digital</th><th class="text-end">Acciones</th></tr>
+        <tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Teléfono</th><th>Fecha de nacimiento</th><th>Licencia profesional</th><th>Estado</th><th>Firma digital</th><th class="text-end">Acciones</th></tr>
       </thead>
       <tbody>
         <tr th:each="o : ${lista}">
-          <td th:text="${o.idVeterinario}"></td>
           <td th:text="|${o.usuario.nombre} ${o.usuario.apellido}|"></td>
           <td th:text="|${o.usuario.tipoDocumento.sigla} ${o.usuario.numDocumento}|"></td>
           <td th:text="${o.usuario.email}"></td>
           <td th:text="${o.usuario.numTelefono}"></td>
           <td th:text="${o.usuario.fechaNacimiento}"></td>
           <td th:text="${o.numLicencia}"></td>
-          <td><span class="badge" th:classappend="${o.usuario.estado} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${o.usuario.estado} ? 'Activo' : 'Inactivo'"></span></td>
+          <td><form th:action="@{/veterinario/estado/{id}(id=${o.idVeterinario})}" method="post" class="pu-vet-status-form" data-confirm-delete="¿Cambiar el estado de este veterinario?" data-confirm-title="Cambiar estado" data-confirm-button="Confirmar" data-confirm-hint="El cambio afecta el acceso del veterinario y la disponibilidad de citas."><label class="pu-status-switch" th:classappend="${o.usuario.estado} ? ' is-on' : ''"><input type="checkbox" name="estado" value="true" th:checked="${o.usuario.estado}" th:attr="aria-label=|Cambiar estado de ${o.usuario.nombre} ${o.usuario.apellido}|" onchange="this.form.requestSubmit()"><span aria-hidden="true"></span></label><span class="badge" th:classappend="${o.usuario.estado} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${o.usuario.estado} ? 'Activo' : 'Inactivo'"></span></form></td>
           <td><div class="pu-vet-signature-actions"><a class="pu-vet-signature-view" target="_blank" rel="noopener" th:href="@{/veterinario/{id}/firma(id=${o.idVeterinario})}" title="Ver firma digital"><i class="bi bi-eye" aria-hidden="true"></i><span>Ver</span></a><a class="pu-vet-signature-download" th:href="@{/veterinario/{id}/firma/descargar(id=${o.idVeterinario})}" title="Descargar firma digital"><i class="bi bi-download" aria-hidden="true"></i><span>Descargar</span></a></div></td>
           <td class="text-end"><div class="pu-table-actions"><a class="pu-user-action pu-user-action-edit" title="Editar veterinario" aria-label="Editar veterinario" th:href="@{/veterinario/editar/{id}(id=${o.idVeterinario})}"><i class="bi bi-pencil-square" aria-hidden="true"></i></a><form th:action="@{/veterinario/eliminar/{id}(id=${o.idVeterinario})}" method="post" class="d-inline" data-confirm-delete="¿Eliminar este veterinario?"><button type="submit" class="pu-user-action pu-user-action-delete" title="Eliminar veterinario" aria-label="Eliminar veterinario"><i class="bi bi-trash3-fill" aria-hidden="true"></i></button></form></div></td>
         </tr>
         <tr th:if="${#lists.isEmpty(lista)}">
-          <td colspan="10" class="text-center text-muted py-4">No hay registros.</td>
+          <td colspan="9" class="text-center text-muted py-4">No hay registros.</td>
         </tr>
       </tbody>
     </table>

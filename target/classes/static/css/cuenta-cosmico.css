@@ -664,6 +664,12 @@ body.pu-profile-page::before { display:block!important; }
 .pu-cita-reprogramar-form input::-webkit-calendar-picker-indicator { cursor:pointer;opacity:.8;filter:invert(20%) sepia(39%) saturate(2450%) hue-rotate(215deg) brightness(83%); }
 .pu-cita-guardar { min-height:38px;padding:.45rem .8rem;color:#fff;background:linear-gradient(110deg,#2028b4,#176de4);border:1px solid transparent;border-radius:10px;font:inherit;font-size:.85rem;font-weight:650;box-shadow:0 6px 14px rgba(43,76,190,.18);transition:filter .16s,transform .16s,box-shadow .16s; }
 .pu-cita-guardar:hover { filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 17px rgba(43,76,190,.23); }
+.pu-cita-action-select { width:min(100%,220px);min-height:42px;padding:.5rem 2.3rem .5rem .9rem;color:#183777;background-color:#f5f9ff;border:1px solid #a9c5f5;border-radius:14px;font-size:.84rem;font-weight:700;box-shadow:0 5px 13px rgba(35,72,154,.09); }
+.pu-cita-action-select:focus { border-color:#36cbbb;box-shadow:0 0 0 3px rgba(54,203,187,.18); }
+.pu-cita-actions form[hidden] { display:none!important; }
+.pu-cita-actions .pu-cita-reprogramar-form { margin-top:0; }
+.pu-create-pet-link { display:inline-flex;align-items:center;gap:.4rem;margin-top:.5rem;color:#1559c7;font-size:.84rem;font-weight:700;text-decoration:none; }
+.pu-create-pet-link:hover { color:#087f8f;text-decoration:underline; }
 .pu-notification-card,.pu-security-card { border-radius:26px!important;background:rgba(248,250,255,.9)!important; }
 .pu-security-heading,.pu-settings-heading { display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem; }
 .pu-settings-icon { display:grid;place-items:center;flex:0 0 auto;width:54px;height:54px;color:#fff;background:linear-gradient(135deg,#254fb9,#147fe0);border-radius:50%;font-size:1.4rem;box-shadow:0 8px 18px rgba(30,85,195,.22); }

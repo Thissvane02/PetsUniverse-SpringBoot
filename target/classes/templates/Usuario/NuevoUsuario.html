@@ -29,7 +29,7 @@
       <div class="pu-form-grid">
         <div class="pu-form-field"><label class="form-label" for="clave">Contraseña</label><input id="clave" type="password" class="form-control" th:field="*{clave}" th:errorclass="is-invalid" maxlength="255" autocomplete="new-password"><div class="form-text" th:if="${objeto.idUsuario != null}">Déjela vacía para conservar la clave actual.</div><div class="invalid-feedback" th:errors="*{clave}"></div></div>
         <div class="pu-form-field"><label class="form-label" for="fechaVencimientoClave">Vencimiento de la contraseña</label><input id="fechaVencimientoClave" type="date" class="form-control" th:field="*{fechaVencimientoClave}" th:errorclass="is-invalid" required><div class="invalid-feedback" th:errors="*{fechaVencimientoClave}"></div></div>
-        <div class="pu-form-check"><input id="estado" type="checkbox" class="form-check-input" th:field="*{estado}"><label class="form-check-label" for="estado">Usuario activo</label><small>Permite iniciar sesión en el sistema.</small></div>
+        <div class="pu-form-check" th:if="${objeto.idUsuario != null}"><input id="estado" type="checkbox" class="form-check-input" th:field="*{estado}"><label class="form-check-label" for="estado">Usuario activo</label><small>Permite iniciar sesión en el sistema.</small></div>
         <div class="pu-form-check"><input id="autorizacionDatos" type="checkbox" class="form-check-input" th:field="*{autorizacionDatos}"><label class="form-check-label" for="autorizacionDatos">Autoriza tratamiento de datos</label><small>Confirma el permiso para el tratamiento de información personal.</small></div>
       </div>
     </section>

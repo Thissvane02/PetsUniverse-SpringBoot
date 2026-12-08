@@ -1264,18 +1264,17 @@ body.admin-layout .pu-admin-users-table-shell {
     border-radius: 16px !important;
     box-shadow: 0 12px 28px rgba(3, 14, 57, .22) !important;
 }
-body.admin-layout .pu-admin-users-table { min-width: 1080px; table-layout: fixed; }
-body.admin-layout .pu-admin-users-table th:nth-child(1), body.admin-layout .pu-admin-users-table td:nth-child(1) { width: 4%; }
-body.admin-layout .pu-admin-users-table th:nth-child(2), body.admin-layout .pu-admin-users-table td:nth-child(2),
-body.admin-layout .pu-admin-users-table th:nth-child(3), body.admin-layout .pu-admin-users-table td:nth-child(3) { width: 8%; }
-body.admin-layout .pu-admin-users-table th:nth-child(4), body.admin-layout .pu-admin-users-table td:nth-child(4),
-body.admin-layout .pu-admin-users-table th:nth-child(5), body.admin-layout .pu-admin-users-table td:nth-child(5) { width: 9%; }
-body.admin-layout .pu-admin-users-table th:nth-child(6), body.admin-layout .pu-admin-users-table td:nth-child(6) { width: 10%; }
-body.admin-layout .pu-admin-users-table th:nth-child(7), body.admin-layout .pu-admin-users-table td:nth-child(7) { width: 9%; }
-body.admin-layout .pu-admin-users-table th:nth-child(8), body.admin-layout .pu-admin-users-table td:nth-child(8) { width: 18%; }
-body.admin-layout .pu-admin-users-table th:nth-child(9), body.admin-layout .pu-admin-users-table td:nth-child(9) { width: 8%; }
-body.admin-layout .pu-admin-users-table th:nth-child(10), body.admin-layout .pu-admin-users-table td:nth-child(10) { width: 9%; }
-body.admin-layout .pu-admin-users-table th:nth-child(11), body.admin-layout .pu-admin-users-table td:nth-child(11) { width: 8%; }
+body.admin-layout .pu-admin-users-table { min-width: 1000px; table-layout: fixed; }
+body.admin-layout .pu-admin-users-table th:nth-child(1), body.admin-layout .pu-admin-users-table td:nth-child(1),
+body.admin-layout .pu-admin-users-table th:nth-child(2), body.admin-layout .pu-admin-users-table td:nth-child(2) { width: 9%; }
+body.admin-layout .pu-admin-users-table th:nth-child(3), body.admin-layout .pu-admin-users-table td:nth-child(3),
+body.admin-layout .pu-admin-users-table th:nth-child(4), body.admin-layout .pu-admin-users-table td:nth-child(4) { width: 10%; }
+body.admin-layout .pu-admin-users-table th:nth-child(5), body.admin-layout .pu-admin-users-table td:nth-child(5) { width: 12%; }
+body.admin-layout .pu-admin-users-table th:nth-child(6), body.admin-layout .pu-admin-users-table td:nth-child(6) { width: 9%; }
+body.admin-layout .pu-admin-users-table th:nth-child(7), body.admin-layout .pu-admin-users-table td:nth-child(7) { width: 17%; }
+body.admin-layout .pu-admin-users-table th:nth-child(8), body.admin-layout .pu-admin-users-table td:nth-child(8) { width: 8%; }
+body.admin-layout .pu-admin-users-table th:nth-child(9), body.admin-layout .pu-admin-users-table td:nth-child(9) { width: 9%; }
+body.admin-layout .pu-admin-users-table th:nth-child(10), body.admin-layout .pu-admin-users-table td:nth-child(10) { width: 7%; }
 body.admin-layout .pu-admin-users-table thead th { padding: .58rem .5rem; color: #f2f6ff; font-size: .67rem; background: #10295e; }
 body.admin-layout .pu-admin-users-table thead th:first-child { border-radius: 10px 0 0 10px; }
 body.admin-layout .pu-admin-users-table thead th:last-child { border-radius: 0 10px 10px 0; }
@@ -1531,3 +1530,45 @@ body.admin-layout .pu-user-filter-submit { min-width: 100px; }
 @media (max-width: 575px) {
     .pu-weekday-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Los filtros usan el ancho disponible en móvil sin comprimir los controles. */
+body.admin-layout .pu-user-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, minmax(135px, .62fr)) auto auto;
+    align-items: center;
+}
+body.admin-layout .pu-user-search,
+body.admin-layout .pu-user-filter-select,
+body.admin-layout .pu-user-filter-submit,
+body.admin-layout .pu-user-filter-reset { min-width: 0; width: 100%; }
+body.admin-layout .pu-user-filter-select[name="estado"],
+body.admin-layout .pu-user-filter-select[name="tipoUsuario"],
+body.admin-layout .pu-user-filter-select[name="tipoDocumento"] { min-width: 0; width: 100%; }
+@media (max-width: 1050px) {
+    body.admin-layout .pu-user-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.admin-layout .pu-user-search { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+    body.admin-layout .pu-user-filters { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+    body.admin-layout .pu-user-search { grid-column: auto; }
+    body.admin-layout .pu-user-filter-submit { min-height: 40px; }
+    body.admin-layout .pu-user-filter-reset { text-align: center; padding: 5px; }
+}
+body.admin-layout .pu-vet-status-form { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
+body.admin-layout .pu-vet-status-form .pu-status-switch { position: relative; display: inline-block; width: 72px; height: 30px; flex: 0 0 auto; margin: 0; cursor: pointer; }
+body.admin-layout .pu-vet-status-form .pu-status-switch::before { position: absolute; inset: 0; content: ""; background: #e8efff; border: 1.5px solid #294d9c; border-radius: 999px; transition: background .18s,border-color .18s; }
+body.admin-layout .pu-vet-status-form .pu-status-switch::after { position: absolute; top: 6px; right: 9px; content: "OFF"; color: #294d78; font-size: .62rem; font-weight: 800; line-height: 1; }
+body.admin-layout .pu-status-switch input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+body.admin-layout .pu-status-switch > span { position: absolute; z-index: 1; top: 3px; left: 3px; width: 22px; height: 22px; background: #193b83; border-radius: 50%; box-shadow: 0 2px 5px #10275055; transition: transform .18s,background .18s; }
+body.admin-layout .pu-status-switch.is-on::before { background: linear-gradient(110deg,#a8fff3,#50e5d5); border-color: #13adad; }
+body.admin-layout .pu-status-switch.is-on::after { right: auto; left: 10px; content: "ON"; color: #0b3b67; }
+body.admin-layout .pu-status-switch.is-on > span { transform: translateX(42px); background: #0d377b; }
+body.admin-layout .pu-status-switch:focus-within { outline: 3px solid #42d9d066; outline-offset: 3px; border-radius: 999px; }
+@media (max-width: 575px) {
+    body.admin-layout .pu-list-search-toolbar { flex-wrap: wrap; }
+    body.admin-layout .pu-list-search-box { flex-basis: 100%; }
+    body.admin-layout .pu-list-search-filters { display: flex; width: 100%; flex-wrap: wrap; gap: 6px; }
+    body.admin-layout .pu-list-search-filters > * { flex: 1 1 140px; min-width: 0; }
+    body.admin-layout .pu-list-search-count { width: 100%; }
+}
+

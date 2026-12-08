@@ -61,8 +61,8 @@
         <label class="form-label" for="clave">Contraseña</label>
         <div class="input-icon-wrapper" th:classappend="${#fields.hasErrors('clave')} ? ' has-field-error' : ''">
           <input id="clave" type="password" class="form-control" th:field="*{clave}" minlength="12" maxlength="72" autocomplete="new-password" required />
-          <i class="bi bi-exclamation-circle-fill password-validation-icon" aria-hidden="true"></i>
           <i class="bi bi-eye-slash toggle-password" data-toggle-password="clave" role="button" tabindex="0" aria-label="Mostrar contraseña" aria-pressed="false"></i>
+          <i class="bi bi-exclamation-circle-fill password-validation-icon" aria-hidden="true"></i>
         </div>
         <small class="text-danger d-block" th:errors="*{clave}"></small>
       </div>
@@ -70,8 +70,8 @@
         <label class="form-label" for="confirmarClave">Confirmar contraseña</label>
         <div class="input-icon-wrapper" th:classappend="${#fields.hasErrors('confirmarClave')} ? ' has-field-error' : ''">
           <input id="confirmarClave" type="password" class="form-control" th:field="*{confirmarClave}" minlength="12" maxlength="72" autocomplete="new-password" required />
-          <i class="bi bi-exclamation-circle-fill password-validation-icon" aria-hidden="true"></i>
           <i class="bi bi-eye-slash toggle-password" data-toggle-password="confirmarClave" role="button" tabindex="0" aria-label="Mostrar confirmación de contraseña" aria-pressed="false"></i>
+          <i class="bi bi-exclamation-circle-fill password-validation-icon" aria-hidden="true"></i>
         </div>
         <small id="confirmarClaveError" class="text-danger d-block" th:errors="*{confirmarClave}"></small>
       </div>

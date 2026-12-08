@@ -45,11 +45,10 @@
   <div class="table-responsive pu-admin-users-table-shell">
     <table class="table table-hover align-middle mb-0 pu-admin-users-table">
       <thead>
-        <tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Fecha de registro</th><th>Fecha de nacimiento</th><th>Número de documento</th><th>Teléfono</th><th>Correo electrónico</th><th>Estado</th><th>Tipo de usuario</th><th class="text-end">Acciones</th></tr>
+        <tr><th>Nombre</th><th>Apellido</th><th>Fecha de registro</th><th>Fecha de nacimiento</th><th>Número de documento</th><th>Teléfono</th><th>Correo electrónico</th><th>Estado</th><th>Tipo de usuario</th><th class="text-end">Acciones</th></tr>
       </thead>
       <tbody>
         <tr th:each="o : ${lista}">
-          <td th:text="${o.idUsuario}"></td>
           <td th:text="${o.nombre}"></td>
           <td th:text="${o.apellido}"></td>
           <td th:text="${o.fechaRegistro != null ? o.fechaRegistro : 'Sin fecha'}"></td>
@@ -68,7 +67,7 @@
           </td>
         </tr>
         <tr th:if="${#lists.isEmpty(lista)}">
-          <td colspan="11" class="text-center text-muted py-4" th:text="${hayFiltrosUsuarios} ? 'No hay usuarios con los filtros seleccionados.' : 'No hay registros.'">No hay registros.</td>
+          <td colspan="10" class="text-center text-muted py-4" th:text="${hayFiltrosUsuarios} ? 'No hay usuarios con los filtros seleccionados.' : 'No hay registros.'">No hay registros.</td>
         </tr>
       </tbody>
     </table>
