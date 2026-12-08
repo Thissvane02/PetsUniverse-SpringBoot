@@ -214,7 +214,7 @@ public class CuentaController {
         model.addAttribute("mascotas", mascotasUsuario(userId(session)));
         model.addAttribute("razas", razas.findAll());
         model.addAttribute("form", new MascotaForm());
-        model.addAttribute("hoy", LocalDate.now());
+        model.addAttribute("hoy", LocalDate.now(java.time.ZoneId.of("America/Bogota")));
         return "cuenta/mascotas";
     }
 
@@ -227,7 +227,7 @@ public class CuentaController {
         if (errors.hasErrors()) {
             model.addAttribute("mascotas", mascotasUsuario(userId(session)));
             model.addAttribute("razas", razas.findAll());
-            model.addAttribute("hoy", LocalDate.now());
+            model.addAttribute("hoy", LocalDate.now(java.time.ZoneId.of("America/Bogota")));
             return "cuenta/mascotas";
         }
         try {
@@ -348,7 +348,7 @@ public class CuentaController {
     }
 
     private String edadMascota(LocalDate nacimiento) {
-        Period edad = Period.between(nacimiento, LocalDate.now());
+        Period edad = Period.between(nacimiento, LocalDate.now(java.time.ZoneId.of("America/Bogota")));
         if (edad.getYears() > 0) return edad.getYears() + (edad.getYears() == 1 ? " año" : " años");
         if (edad.getMonths() > 0) return edad.getMonths() + (edad.getMonths() == 1 ? " mes" : " meses");
         return Math.max(0, edad.getDays()) + (edad.getDays() == 1 ? " día" : " días");
@@ -365,12 +365,13 @@ public class CuentaController {
         prepararCitas(session, model, servicioId);
         BookingForm form = new BookingForm();
         form.servicioId = servicioId;
+        form.fecha = java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Bogota")).plusHours(24).toLocalDate();
         model.addAttribute("bookingForm", form);
         return "cuenta/citas";
     }
 
     private void prepararCitas(HttpSession session, Model model, Integer servicioId) {
-        model.addAttribute("minFecha", LocalDate.now());
+        model.addAttribute("minFecha", java.time.ZonedDateTime.now(java.time.ZoneId.of("America/Bogota")).plusHours(24).toLocalDate());
         var historial = citas.findHistorialDeUsuario(userId(session));
         historial.forEach(cita -> cita.getServicio().setNombre(nombreServicio(cita.getServicio())));
         model.addAttribute("citas", historial);
@@ -386,8 +387,9 @@ public class CuentaController {
 
     private boolean citaGestionable(Cita cita) {
         return cita.getFecha() != null && cita.getHora() != null && agendamiento.esCitaActiva(cita)
-                && (cita.getFecha().isAfter(LocalDate.now())
-                || (cita.getFecha().equals(LocalDate.now()) && cita.getHora().isAfter(LocalTime.now())));
+                && (cita.getFecha().isAfter(LocalDate.now(java.time.ZoneId.of("America/Bogota")))
+                || (cita.getFecha().equals(LocalDate.now(java.time.ZoneId.of("America/Bogota")))
+                && cita.getHora().isAfter(LocalTime.now(java.time.ZoneId.of("America/Bogota")))));
     }
 
     @PostMapping("/citas/{id}/cancelar")

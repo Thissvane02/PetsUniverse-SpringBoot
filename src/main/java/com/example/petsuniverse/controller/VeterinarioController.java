@@ -60,6 +60,7 @@ public class VeterinarioController {
             form.setNumTelefono(usuario.getNumTelefono());
             form.setEmail(usuario.getEmail());
             form.setFechaVencimientoClave(usuario.getFechaVencimientoClave());
+            form.setEstado(usuario.getEstado());
             form.setTipoDocumentoId(usuario.getTipoDocumento().getIdTipoDocumento());
             form.setNumLicencia(veterinario.getNumLicencia());
             model.addAttribute("form", form);
@@ -146,6 +147,21 @@ public class VeterinarioController {
             redirect.addFlashAttribute("mensaje", "Perfil veterinario eliminado correctamente.");
         } catch (DataIntegrityViolationException ex) {
             redirect.addFlashAttribute("error", "No se puede eliminar: el perfil tiene citas relacionadas.");
+        }
+        return REDIRECCION;
+    }
+
+    @PostMapping("/estado/{id}")
+    public String cambiarEstado(@PathVariable Integer id,
+                                @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean estado,
+                                RedirectAttributes redirect) {
+        try {
+            service.cambiarEstado(id, estado);
+            redirect.addFlashAttribute("mensaje", estado
+                    ? "El usuario veterinario ha sido activado correctamente."
+                    : "El usuario veterinario ha sido inactivado correctamente.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
         }
         return REDIRECCION;
     }

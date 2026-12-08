@@ -25,15 +25,19 @@
                     <td><span class="badge text-bg-info" th:text="${cita.estadoCita.nombreEstado}"></span></td>
                     <td>
                         <div th:if="${citasGestionables.contains(cita.idCita)}" class="pu-cita-actions">
-                            <form th:action="@{/cuenta/citas/{id}/cancelar(id=${cita.idCita})}" method="post"
+                            <label class="visually-hidden" th:for="|acciones-cita-${cita.idCita}|">Acciones para esta cita</label>
+                            <select class="form-select pu-cita-action-select" data-cita-action-select th:id="|acciones-cita-${cita.idCita}|">
+                                <option value="">Selecciona una acción...</option>
+                                <option value="cancelar">Cancelar cita</option>
+                                <option value="reprogramar">Reprogramar cita</option>
+                            </select>
+                            <form th:action="@{/cuenta/citas/{id}/cancelar(id=${cita.idCita})}" method="post" hidden
                                   data-confirm-delete="¿Deseas cancelar esta cita? El horario quedará libre para otra persona."
                                   data-confirm-title="Cancelar cita" data-confirm-button="Sí, cancelar"
                                   data-confirm-hint="La cita se conservará en tu historial con estado Cancelada.">
-                                <button type="submit" class="pu-cita-cancelar">Cancelar</button>
+                                <button type="submit" class="pu-cita-cancelar">Confirmar cancelación</button>
                             </form>
-                            <details class="pu-cita-reprogramar">
-                                <summary>Reprogramar</summary>
-                                <form th:action="@{/cuenta/citas/{id}/reprogramar(id=${cita.idCita})}" method="post" class="pu-cita-reprogramar-form">
+                            <form th:action="@{/cuenta/citas/{id}/reprogramar(id=${cita.idCita})}" method="post" class="pu-cita-reprogramar-form" data-cita-reprogram-form hidden>
                                     <label class="visually-hidden" th:for="|nueva-fecha-${cita.idCita}|">Nueva fecha</label>
                                     <input class="form-control form-control-sm" type="date" name="fecha"
                                            th:id="|nueva-fecha-${cita.idCita}|"
@@ -44,8 +48,7 @@
                                            th:id="|nueva-hora-${cita.idCita}|"
                                            th:value="${#temporals.format(cita.hora, 'HH:mm')}" required>
                                     <button type="submit" class="pu-cita-guardar">Guardar horario</button>
-                                </form>
-                            </details>
+                            </form>
                         </div>
                         <span th:unless="${citasGestionables.contains(cita.idCita)}" class="text-muted">—</span>
                     </td>
@@ -59,7 +62,7 @@
         <div class="pu-panel-heading">
             <div><span class="pu-eyebrow">Nueva solicitud</span><h2 class="h4 account-heading">Agendar cita</h2><p class="mb-0">Agenda una nueva cita para tu mascota de forma rápida y sencilla.</p></div></div>
         <div th:if="${#lists.isEmpty(mascotas)}" class="pu-inline-note mb-3"><i
-                class="bi bi-info-circle-fill"></i><span>Registra una mascota en <a th:href="@{/cuenta/mascotas}">Mis Mascotas</a> para poder agendar.</span>
+                class="bi bi-info-circle-fill"></i><span>Para agendar, primero <a th:href="@{/cuenta/mascotas#crearMascota}">crea una mascota</a>.</span>
         </div>
         <div th:if="${#lists.isEmpty(servicios)}" class="alert pu-alert pu-alert-error mb-3">No hay servicios activos
             disponibles.
@@ -71,7 +74,7 @@
                                                                                              required>
                 <option value="">Selecciona...</option>
                 <option th:each="m : ${mascotas}" th:value="${m.idMascota}" th:text="${m.nombre}"></option>
-            </select></div>
+            </select><a class="pu-create-pet-link" th:href="@{/cuenta/mascotas#crearMascota}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Crear mascota</a></div>
             <div class="col-md-6"><label class="form-label" for="service">Servicio</label><select class="form-select"
                                                                                                   th:field="*{servicioId}"
                                                                                                   id="service" required>
@@ -91,7 +94,7 @@
                                                                                            th:attr="min=${#temporals.format(minFecha, 'yyyy-MM-dd')}"
                                                                                            required></div>
             <div class="col-md-3"><th:block th:replace="~{fragments/timepicker :: picker('hora', *{hora}, 'Hora')}"></th:block><div class="invalid-feedback d-block" th:if="${#fields.hasErrors('hora')}" th:errors="*{hora}"></div></div>
-            <div class="col-12"><small class="text-muted">Horario de atención: de 8:00 a. m. a 5:00 p. m. La cita debe finalizar a más tardar a las 5:00 p. m.</small></div>
+            <div class="col-12"><small class="text-muted">Agenda con mínimo 24 horas de anticipación. Horario de atención: de 8:00 a. m. a 5:00 p. m.; la cita debe finalizar a más tardar a las 5:00 p. m.</small></div>
             <div class="col-12 pu-form-footer">
                 <button class="btn pu-button-gold rounded-pill px-4" type="submit"><i class="bi bi-send me-1"></i>Confirmar
                     cita
@@ -104,5 +107,12 @@
     </section>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+  document.querySelectorAll('[data-cita-action-select]').forEach(select => select.addEventListener('change', () => {
+    const actions = select.closest('.pu-cita-actions');
+    actions.querySelector('form[data-confirm-delete]').hidden = select.value !== 'cancelar';
+    actions.querySelector('[data-cita-reprogram-form]').hidden = select.value !== 'reprogramar';
+  }));
+</script>
 </body>
 </html>

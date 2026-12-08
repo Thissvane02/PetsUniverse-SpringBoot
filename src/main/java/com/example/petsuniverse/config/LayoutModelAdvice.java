@@ -14,10 +14,11 @@ public class LayoutModelAdvice {
         return (Usuario) request.getAttribute("currentUser");
     }
 
-    /** Fecha del día para el encabezado del panel de administración. */
+    /** Fecha actual oficial de Bogotá para el encabezado del panel. */
     @ModelAttribute("fechaAdmin")
     public String fechaAdmin() {
-        return java.time.LocalDate.now().format(java.time.format.DateTimeFormatter
+        java.time.ZoneId zona = java.time.ZoneId.of("America/Bogota");
+        return java.time.LocalDate.now(zona).format(java.time.format.DateTimeFormatter
                 .ofPattern("EEEE, dd 'de' MMMM 'de' yyyy", new java.util.Locale("es", "CO")));
     }
 

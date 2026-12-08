@@ -1,3 +1,5 @@
+
+
 -- Si falta alguna fila base, ejecuta el INSERT equivalente para esa fila después de comprobar el tipo
 -- exacto que ya usa Servicios del Administrador. Este catálogo es configurado por el administrador.
 -- La migración de aplicación solo muestra registros activos de la tabla servicio; no crea precios

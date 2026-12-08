@@ -11,8 +11,8 @@
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicMenu" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="publicMenu">
       <ul class="navbar-nav ms-auto align-items-center gap-2">
-        <li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>
         <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+        <li class="nav-item"><a class="nav-link" href="#nosotros">Nosotros</a></li>
         <li class="nav-item" th:if="${session.usuarioId == null}"><a class="btn btn-outline-pets rounded-pill px-3" th:href="@{/login}">Ingresar</a></li>
         <li class="nav-item" th:if="${session.usuarioId == null}"><a class="btn btn-custom rounded-pill px-3 text-white" th:href="@{/registro}">Crear cuenta</a></li>
         <li class="nav-item dropdown" th:if="${session.usuarioId != null}">

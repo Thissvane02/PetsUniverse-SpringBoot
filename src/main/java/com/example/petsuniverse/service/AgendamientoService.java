@@ -21,6 +21,7 @@ import org.springframework.dao.DataAccessException;
 
 @Service
 public class AgendamientoService {
+    private static final java.time.ZoneId ZONA_HORARIA = java.time.ZoneId.of("America/Bogota");
     private static final LocalTime INICIO_JORNADA = LocalTime.of(8, 0);
     private static final LocalTime FIN_JORNADA = LocalTime.of(17, 0);
 
@@ -63,8 +64,8 @@ public class AgendamientoService {
         Veterinario vet = veterinarios.findByIdForUpdate(vetId)
                 .filter(v -> v.getUsuario() != null && Boolean.TRUE.equals(v.getUsuario().getEstado()))
                 .orElseThrow(() -> new IllegalArgumentException("El veterinario seleccionado no está activo."));
-        if (date == null || date.isBefore(LocalDate.now()) || time == null) {
-            throw new IllegalArgumentException("Selecciona una fecha y una hora válidas.");
+        if (!cumpleAnticipacionMinima(date, time)) {
+            throw new IllegalArgumentException("Las citas deben agendarse con al menos 24 horas de anticipación.");
         }
         validarHorario(service, date, time);
         if (citas.existeCitaActivaEnHorario(vetId, date, time)) {
@@ -105,16 +106,13 @@ public class AgendamientoService {
         if (cita.getServicio() == null || cita.getVeterinario() == null) {
             throw new IllegalStateException("No se pudieron cargar los datos de esta cita.");
         }
-        if (nuevaFecha == null || nuevaFecha.isBefore(LocalDate.now()) || nuevaHora == null) {
-            throw new IllegalArgumentException("Selecciona una fecha y una hora futuras válidas.");
+        if (!cumpleAnticipacionMinima(nuevaFecha, nuevaHora)) {
+            throw new IllegalArgumentException("Las citas deben reprogramarse con al menos 24 horas de anticipación.");
         }
         Veterinario vet = veterinarios.findByIdForUpdate(cita.getVeterinario().getIdVeterinario())
                 .filter(v -> v.getUsuario() != null && Boolean.TRUE.equals(v.getUsuario().getEstado()))
                 .orElseThrow(() -> new IllegalArgumentException("El veterinario de esta cita ya no está activo."));
         validarHorario(cita.getServicio(), nuevaFecha, nuevaHora);
-        if (nuevaFecha.equals(LocalDate.now()) && !nuevaHora.isAfter(LocalTime.now())) {
-            throw new IllegalArgumentException("La nueva hora debe ser posterior a la hora actual.");
-        }
         if (citas.existeOtraCitaActivaEnHorario(vet.getIdVeterinario(), nuevaFecha, nuevaHora, citaId)) {
             throw new IllegalArgumentException("Ese horario ya está ocupado para tu veterinario. Elige otra hora.");
         }
@@ -140,10 +138,16 @@ public class AgendamientoService {
     }
 
     private void validarCitaFutura(Cita cita) {
-        if (cita.getFecha().isBefore(LocalDate.now())
-                || (cita.getFecha().equals(LocalDate.now()) && !cita.getHora().isAfter(LocalTime.now()))) {
+        java.time.LocalDateTime actual = java.time.LocalDateTime.now(ZONA_HORARIA);
+        if (java.time.LocalDateTime.of(cita.getFecha(), cita.getHora()).isBefore(actual)) {
             throw new IllegalArgumentException("Solo puedes modificar una cita que aún no haya comenzado.");
         }
+    }
+
+    private boolean cumpleAnticipacionMinima(LocalDate fecha, LocalTime hora) {
+        if (fecha == null || hora == null) return false;
+        java.time.LocalDateTime seleccionada = java.time.LocalDateTime.of(fecha, hora);
+        return !seleccionada.isBefore(java.time.LocalDateTime.now(ZONA_HORARIA).plusHours(24));
     }
 
     private void validarHorario(Servicio service, LocalDate date, LocalTime time) {

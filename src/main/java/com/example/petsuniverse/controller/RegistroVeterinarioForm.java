@@ -23,6 +23,7 @@ public class RegistroVeterinarioForm {
     @NotBlank @Email @Size(max = 45) private String email;
     private String clave;
     @NotNull private LocalDate fechaVencimientoClave;
+    private Boolean estado = Boolean.TRUE;
     @NotNull private Integer tipoDocumentoId;
     @NotBlank @Size(max = 45) private String numLicencia;
     @NotNull private MultipartFile firmaPdf;

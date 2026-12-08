@@ -81,7 +81,9 @@ public class UsuarioController {
 
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
-        model.addAttribute("objeto", new Usuario());
+        Usuario nuevo = new Usuario();
+        nuevo.setEstado(Boolean.TRUE);
+        model.addAttribute("objeto", nuevo);
         cargarListas(model);
         return VISTA_FORMULARIO;
     }
@@ -129,6 +131,7 @@ public class UsuarioController {
             cargarListas(model);
             return VISTA_FORMULARIO;
         }
+        if (objeto.getIdUsuario() == null) objeto.setEstado(Boolean.TRUE);
         try {
             service.guardar(objeto);
         } catch (DataIntegrityViolationException ex) {

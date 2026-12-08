@@ -92,6 +92,7 @@ public class VeterinarioService extends CrudService<Veterinario, Integer> {
         usuario.setNumTelefono(form.getNumTelefono().trim());
         usuario.setEmail(form.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
         usuario.setFechaVencimientoClave(form.getFechaVencimientoClave());
+        usuario.setEstado(Boolean.TRUE.equals(form.getEstado()));
         usuario.setTipoDocumento(tipoDocumento);
         if (form.getClave() != null && !form.getClave().isBlank()) usuario.setClave(form.getClave());
         usuarioService.guardar(usuario);
@@ -112,6 +113,14 @@ public class VeterinarioService extends CrudService<Veterinario, Integer> {
             }
         }
         return super.guardar(veterinario);
+    }
+
+    @Transactional
+    public void cambiarEstado(Integer idVeterinario, boolean estado) {
+        Veterinario veterinario = veterinarios.findById(idVeterinario)
+                .orElseThrow(() -> new IllegalArgumentException("El perfil veterinario solicitado no existe."));
+        veterinario.getUsuario().setEstado(estado);
+        usuarioService.guardar(veterinario.getUsuario());
     }
 
     public Optional<FirmaDigital> buscarFirma(Integer idVeterinario) {
