@@ -28,18 +28,21 @@ public class NotificacionCitaService {
     private final JavaMailSender mailSender;
     private final PreferenciaNotificacionService preferencias;
     private final boolean correoHabilitado;
+    private final String remitenteCorreo;
     private final String sid;
     private final String token;
     private final String origenWhatsapp;
 
     public NotificacionCitaService(JavaMailSender mailSender, PreferenciaNotificacionService preferencias,
             @Value("${app.notifications.email-enabled:false}") boolean correoHabilitado,
+            @Value("${SMTP_FROM:}") String remitenteCorreo,
             @Value("${app.notifications.twilio.account-sid:}") String sid,
             @Value("${app.notifications.twilio.auth-token:}") String token,
             @Value("${app.notifications.twilio.whatsapp-from:}") String origenWhatsapp) {
         this.mailSender = mailSender;
         this.preferencias = preferencias;
         this.correoHabilitado = correoHabilitado;
+        this.remitenteCorreo = remitenteCorreo;
         this.sid = sid;
         this.token = token;
         this.origenWhatsapp = origenWhatsapp;
@@ -116,6 +119,7 @@ public class NotificacionCitaService {
         if (!correoHabilitado) return false;
         try {
             SimpleMailMessage message = new SimpleMailMessage();
+            if (remitenteCorreo != null && !remitenteCorreo.isBlank()) message.setFrom(remitenteCorreo.trim());
             message.setTo(destino);
             message.setSubject(asunto);
             message.setText(detalle);
