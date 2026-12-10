@@ -1534,7 +1534,7 @@ body.admin-layout .pu-user-filter-submit { min-width: 100px; }
 /* Los filtros usan el ancho disponible en móvil sin comprimir los controles. */
 body.admin-layout .pu-user-filters {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(3, minmax(135px, .62fr)) auto auto;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto auto;
     align-items: center;
 }
 body.admin-layout .pu-user-search,
@@ -1553,6 +1553,43 @@ body.admin-layout .pu-user-filter-select[name="tipoDocumento"] { min-width: 0; w
     body.admin-layout .pu-user-search { grid-column: auto; }
     body.admin-layout .pu-user-filter-submit { min-height: 40px; }
     body.admin-layout .pu-user-filter-reset { text-align: center; padding: 5px; }
+}
+
+/* Refuerzo responsive común para las vistas de administración. */
+body.admin-layout,
+body.admin-layout .admin-main,
+body.admin-layout .admin-content { min-width: 0; max-width: 100%; }
+body.admin-layout .admin-content { padding-inline: clamp(.75rem, 2.2vw, 2rem); }
+body.admin-layout .pu-admin-form-page { width: 100%; max-width: 1040px; }
+body.admin-layout .pu-admin-form-card,
+body.admin-layout .pu-form-grid { min-width: 0; }
+body.admin-layout .pu-admin-form-card .form-control,
+body.admin-layout .pu-admin-form-card .form-select,
+body.admin-layout .pu-form-grid .form-control,
+body.admin-layout .pu-form-grid .form-select { width: 100%; min-width: 0; max-width: 100%; }
+body.admin-layout .pu-list-search-toolbar,
+body.admin-layout .pu-list-search-filters { min-width: 0; }
+body.admin-layout .pu-list-search-filters { flex: 1 1 100%; }
+body.admin-layout .pu-list-filter-select { flex: 1 1 150px; min-width: min(132px, 100%); max-width: 100%; }
+body.admin-layout .pu-mascot-dog { max-width: min(25vw, 280px); height: auto; }
+body.admin-layout.pu-cosmic .pu-panel-cosmico { background-attachment: scroll !important; background-size: cover !important; }
+@media (max-width: 767.98px) {
+    body.admin-layout .admin-content { padding-top: 1rem; padding-bottom: 1.5rem; }
+    body.admin-layout .pu-user-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.admin-layout .pu-user-search { grid-column: 1 / -1; }
+    body.admin-layout .pu-user-filter-submit,
+    body.admin-layout .pu-user-filter-reset { min-width: 0; width: 100%; }
+    body.admin-layout .pu-admin-form-heading { align-items: flex-start; flex-direction: column; }
+    body.admin-layout .pu-mascot-dog { width: 76px; max-width: 22vw; }
+}
+@media (max-width: 575.98px) {
+    body.admin-layout .admin-content { padding-inline: .75rem; }
+    body.admin-layout .pu-user-filters { grid-template-columns: minmax(0, 1fr); }
+    body.admin-layout .pu-user-search { grid-column: auto; }
+    body.admin-layout .pu-list-search-filters { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+    body.admin-layout .pu-list-filter-select { width: 100%; min-width: 0; }
+    body.admin-layout .pu-admin-form-card { grid-template-columns: minmax(0, 1fr); }
+    body.admin-layout .admin-main.admin-content > .table-responsive { max-width: 100%; }
 }
 body.admin-layout .pu-vet-status-form { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 0; }
 body.admin-layout .pu-vet-status-form .pu-status-switch { position: relative; display: inline-block; width: 72px; height: 30px; flex: 0 0 auto; margin: 0; cursor: pointer; }

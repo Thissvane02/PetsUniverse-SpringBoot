@@ -144,13 +144,9 @@ public class VeterinarioService extends CrudService<Veterinario, Integer> {
                 .findFirstByUsuario_IdUsuarioAndUsuario_EstadoTrue(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Tu cuenta no tiene un perfil veterinario activo."));
         Usuario usuario = veterinario.getUsuario();
-        String email = form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         String documento = form.getDocumento().trim();
         String licencia = form.getLicencia().trim();
 
-        if (usuarios.existsByEmailIgnoreCaseAndIdUsuarioNot(email, usuarioId)) {
-            throw new IllegalArgumentException("Ese correo ya está asociado a otra cuenta.");
-        }
         if (usuarios.existsByNumDocumentoAndIdUsuarioNot(documento, usuarioId)) {
             throw new IllegalArgumentException("Ese documento ya está asociado a otra cuenta.");
         }
@@ -163,7 +159,6 @@ public class VeterinarioService extends CrudService<Veterinario, Integer> {
                 .orElseThrow(() -> new IllegalArgumentException("El tipo de documento seleccionado no existe."));
         usuario.setNombre(form.getNombre().trim());
         usuario.setApellido(form.getApellido().trim());
-        usuario.setEmail(email);
         usuario.setNumTelefono(form.getTelefono().trim());
         usuario.setNumDocumento(documento);
         usuario.setTipoDocumento(tipoDocumento);

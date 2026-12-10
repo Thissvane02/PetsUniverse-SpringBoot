@@ -6,6 +6,7 @@
 
 <main class="pu-cuenta-main">
     <div th:if="${mensaje}" class="alert alert-success mb-3" role="status" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert alert-danger mb-3" role="alert" th:text="${error}"></div>
 
     <!-- Encabezado del perfil -->
     <section class="pu-perfil-hero" aria-label="Resumen de la cuenta">
@@ -47,11 +48,17 @@
                     <div class="pu-field-body"><label for="apellido">Apellido</label><input id="apellido" name="apellido" maxlength="45" required readonly th:value="${usuario.apellido}"></div>
                 </div>
 
-                <div class="pu-field">
+                <div class="pu-field pu-email-field">
                     <i class="bi bi-envelope-fill" aria-hidden="true"></i>
-                    <div class="pu-field-body"><label for="email">Correo electrónico</label><input id="email" type="email" readonly th:value="${usuario.email}"></div>
-                    <i class="bi bi-lock-fill pu-lock" title="Este dato no se puede modificar" aria-hidden="true"></i>
+                    <div class="pu-field-body pu-email-field-body">
+                        <label for="email">Correo electrónico</label>
+                        <div class="pu-email-current-row">
+                            <input id="email" type="email" readonly th:value="${usuario.email}" aria-readonly="true">
+                            <button type="button" class="pu-email-change-trigger" data-bs-toggle="modal" data-bs-target="#modalCambioCorreo">Cambiar</button>
+                        </div>
+                    </div>
                 </div>
+
                 <div class="pu-field editable">
                     <i class="bi bi-telephone-fill" aria-hidden="true"></i>
                     <div class="pu-field-body"><label for="telefono">Teléfono / Celular</label><input id="telefono" name="telefono" type="tel" inputmode="numeric" pattern="[0-9]{7,10}" maxlength="10" required readonly th:value="${usuario.numTelefono}"></div>
@@ -80,12 +87,41 @@
         </form>
     </section>
 
-    <p class="pu-tip">Mantén la información actualizada para brindar una mejor experiencia en PetsUniverse.</p>
+    <div class="modal fade pu-email-change-modal" id="modalCambioCorreo" tabindex="-1" aria-labelledby="tituloCambioCorreo" aria-hidden="true" th:attr="data-auto-open=${hayCambioCorreoPendiente}">
+        <div class="modal-dialog modal-dialog-centered pu-email-change-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div><span class="pu-email-modal-eyebrow"><i class="bi bi-shield-check me-1"></i>Seguridad de la cuenta</span><h2 class="modal-title" id="tituloCambioCorreo">Cambiar correo electrónico</h2></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="pu-email-modal-current">Correo actual: <strong th:text="${usuario.email}">correo@ejemplo.com</strong></p>
+                    <form th:action="@{/cuenta/perfil/correo/solicitar}" method="post" class="pu-email-modal-form">
+                        <label for="correoNuevo" class="form-label">Nuevo correo electrónico</label>
+                        <input id="correoNuevo" name="correoNuevo" type="email" class="form-control" maxlength="45" autocomplete="email" required placeholder="nombre@ejemplo.com" th:value="${hayCambioCorreoPendiente ? correoPendiente : ''}">
+                        <button type="submit" class="btn pu-email-modal-submit"><i class="bi bi-send me-2" aria-hidden="true"></i><span th:text="${hayCambioCorreoPendiente} ? 'Reenviar código' : 'Enviar código'">Enviar código</span></button>
+                    </form>
+                    <div th:if="${hayCambioCorreoPendiente}" class="pu-email-verification-box">
+                        <p>Enviamos un código a <strong th:text="${correoPendiente}">nuevo correo</strong>. Vence en 10 minutos.</p>
+                        <form th:action="@{/cuenta/perfil/correo/confirmar}" method="post" class="pu-email-modal-form">
+                            <label for="codigoCorreo" class="form-label">Código de verificación</label>
+                            <input id="codigoCorreo" name="codigo" class="form-control pu-email-code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="000000">
+                            <button type="submit" class="btn pu-email-modal-submit"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Confirmar correo</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="pu-tip">Mantén la información actualizada para brindar una mejor experiencia.</p>
 </main>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script>
     document.getElementById('fotoPerfil')?.addEventListener('change', function () { if (this.files?.length) this.form.requestSubmit(); });
+    const emailModal = document.getElementById('modalCambioCorreo');
+    if (emailModal?.dataset.autoOpen === 'true') bootstrap.Modal.getOrCreateInstance(emailModal).show();
     (function () {
         const form = document.getElementById('formPerfil');
         const btnEditar = document.getElementById('btnEditar');

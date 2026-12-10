@@ -8,6 +8,7 @@ import com.example.petsuniverse.repository.VeterinarioRepository;
 import com.example.petsuniverse.service.TipoDocumentoService;
 import com.example.petsuniverse.service.UsuarioService;
 import com.example.petsuniverse.service.VeterinarioService;
+import com.example.petsuniverse.service.CambioCorreoService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -41,19 +42,22 @@ public class PanelVeterinarioController {
     private final CitaRepository citas;
     private final VeterinarioService veterinarioService;
     private final TipoDocumentoService documentos;
+    private final CambioCorreoService cambioCorreo;
 
     public PanelVeterinarioController(UsuarioService usuarios,
             VeterinarioRepository veterinarios,
             VeterinarioHasDisponibilidadRepository horarios,
             CitaRepository citas,
             VeterinarioService veterinarioService,
-            TipoDocumentoService documentos) {
+            TipoDocumentoService documentos,
+            CambioCorreoService cambioCorreo) {
         this.usuarios = usuarios;
         this.veterinarios = veterinarios;
         this.horarios = horarios;
         this.citas = citas;
         this.veterinarioService = veterinarioService;
         this.documentos = documentos;
+        this.cambioCorreo = cambioCorreo;
     }
 
     @GetMapping("/panel-veterinario")
@@ -106,6 +110,7 @@ public class PanelVeterinarioController {
         model.addAttribute("firmaDisponible", veterinario != null
                 && veterinarioService.buscarFirma(veterinario.getIdVeterinario()).isPresent());
         model.addAttribute("form", crearFormulario(usuario, veterinario));
+        agregarCambioCorreo(model, session);
         if (veterinario == null) model.addAttribute("error", "Tu cuenta no tiene un perfil profesional vinculado. Solicita al administrador que complete el registro.");
         return "Veterinario/perfil";
     }
@@ -115,7 +120,7 @@ public class PanelVeterinarioController {
             BindingResult result, Model model, RedirectAttributes redirect) {
         Integer usuarioId = usuarioId(session);
         if (result.hasErrors()) {
-            cargarPerfil(model, usuarioId, form);
+            cargarPerfil(model, usuarioId, form, session);
             return "Veterinario/perfil";
         }
         try {
@@ -127,8 +132,48 @@ public class PanelVeterinarioController {
         } catch (DataIntegrityViolationException ex) {
             model.addAttribute("error", "No se pudo guardar. Revisa que el correo, documento y licencia no estén registrados en otra cuenta.");
         }
-        cargarPerfil(model, usuarioId, form);
+        cargarPerfil(model, usuarioId, form, session);
         return "Veterinario/perfil";
+    }
+
+    @PostMapping("/panel-veterinario/perfil/correo/solicitar")
+    public String solicitarCambioCorreo(HttpSession session,
+            @org.springframework.web.bind.annotation.RequestParam("correoNuevo") String correoNuevo,
+            RedirectAttributes redirect) {
+        Integer id = usuarioId(session);
+        Usuario usuario = usuarios.buscarPorId(id).orElseThrow();
+        try {
+            cambioCorreo.solicitar(session, id, usuario.getEmail(), correoNuevo);
+            redirect.addFlashAttribute("mensaje", "Enviamos un código de verificación al nuevo correo.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        } catch (org.springframework.mail.MailException ex) {
+            org.slf4j.LoggerFactory.getLogger(PanelVeterinarioController.class)
+                    .warn("No se pudo enviar el código de cambio de correo del veterinario {}.", id, ex);
+            redirect.addFlashAttribute("error", "No se pudo enviar el código: falta una conexión SMTP válida. Configura SMTP_* en IntelliJ o inicia con iniciar-petsuniverse.ps1.");
+        }
+        return "redirect:/panel-veterinario/perfil";
+    }
+
+    @PostMapping("/panel-veterinario/perfil/correo/confirmar")
+    public String confirmarCambioCorreo(HttpSession session,
+            @org.springframework.web.bind.annotation.RequestParam("codigo") String codigo,
+            RedirectAttributes redirect) {
+        Integer id = usuarioId(session);
+        Usuario usuario = usuarios.buscarPorId(id).orElseThrow();
+        try {
+            String anterior = usuario.getEmail();
+            String nuevo = cambioCorreo.confirmar(session, id, codigo);
+            usuario.setEmail(nuevo);
+            usuarios.guardar(usuario);
+            cambioCorreo.notificarCambioCompletado(anterior, nuevo);
+            redirect.addFlashAttribute("mensaje", "Correo actualizado y verificado correctamente.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        } catch (DataIntegrityViolationException ex) {
+            redirect.addFlashAttribute("error", "No se pudo guardar ese correo. Comprueba que no esté registrado en otra cuenta.");
+        }
+        return "redirect:/panel-veterinario/perfil";
     }
 
     @GetMapping("/panel-veterinario/firma")
@@ -159,7 +204,7 @@ public class PanelVeterinarioController {
         return ResponseEntity.ok().headers(headers).body(firma.contenido());
     }
 
-    private void cargarPerfil(Model model, Integer usuarioId, PerfilVeterinarioForm form) {
+    private void cargarPerfil(Model model, Integer usuarioId, PerfilVeterinarioForm form, HttpSession session) {
         Usuario usuario = usuarios.buscarPorId(usuarioId).orElseThrow();
         var veterinario = veterinarios.findFirstByUsuario_IdUsuarioAndUsuario_EstadoTrue(usuarioId).orElse(null);
         prepararEncabezado(model, usuario);
@@ -168,6 +213,12 @@ public class PanelVeterinarioController {
         model.addAttribute("firmaDisponible", veterinario != null
                 && veterinarioService.buscarFirma(veterinario.getIdVeterinario()).isPresent());
         model.addAttribute("form", form);
+        agregarCambioCorreo(model, session);
+    }
+
+    private void agregarCambioCorreo(Model model, HttpSession session) {
+        model.addAttribute("hayCambioCorreoPendiente", cambioCorreo.tieneSolicitudPendiente(session));
+        model.addAttribute("correoPendiente", cambioCorreo.correoPendiente(session));
     }
 
     private PerfilVeterinarioForm crearFormulario(Usuario usuario, com.example.petsuniverse.entity.Veterinario veterinario) {

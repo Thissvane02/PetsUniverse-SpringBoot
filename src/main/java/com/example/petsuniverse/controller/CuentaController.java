@@ -16,6 +16,7 @@ import com.example.petsuniverse.service.ServicioService;
 import com.example.petsuniverse.service.CatalogoServicios;
 import com.example.petsuniverse.service.PreferenciaNotificacionService;
 import com.example.petsuniverse.service.UsuarioService;
+import com.example.petsuniverse.service.CambioCorreoService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -67,17 +68,19 @@ public class CuentaController {
     private final AgendamientoService agendamiento;
     private final JdbcTemplate jdbc;
     private final NotificacionCitaService notificacionCita;
+    private final CambioCorreoService cambioCorreo;
 
     public CuentaController(UsuarioService usuarios, MascotaRepository mascotas, RazaRepository razas,
                             CitaRepository citas, ServicioService servicios, VeterinarioRepository veterinarios,
                             NotificacionRepository notificaciones,
                             PreferenciaNotificacionService preferencias, AgendamientoService agendamiento, JdbcTemplate jdbc,
-                            NotificacionCitaService notificacionCita) {
+                            NotificacionCitaService notificacionCita, CambioCorreoService cambioCorreo) {
         this.usuarios = usuarios; this.mascotas = mascotas; this.razas = razas; this.citas = citas;
         this.servicios = servicios; this.veterinarios = veterinarios;
         this.notificaciones = notificaciones; this.preferencias = preferencias; this.agendamiento = agendamiento;
         this.jdbc = jdbc;
         this.notificacionCita = notificacionCita;
+        this.cambioCorreo = cambioCorreo;
     }
 
     /** Datos del encabezado (avatar, nombre, notificaciones) para todas las vistas de /cuenta. */
@@ -95,7 +98,7 @@ public class CuentaController {
             model.addAttribute("usuarioApellidoSeguro", apellido);
             var recientes = notificaciones.findByUsuario(id, org.springframework.data.domain.PageRequest.of(0, 5));
             model.addAttribute("notificacionesUsuario", recientes);
-            model.addAttribute("notificacionesNoLeidas", notificaciones.contarNoLeidasDeUsuario(id));
+            model.addAttribute("notificacionesNoLeidas", contarNotificacionesNoLeidas(id));
             model.addAttribute("tieneFotoPerfil", tieneFotoPerfil(id));
         });
     }
@@ -113,7 +116,7 @@ public class CuentaController {
         model.addAttribute("usuarioApellidoSeguro", apellido);
         var recientes = notificaciones.findByUsuario(id, org.springframework.data.domain.PageRequest.of(0, 5));
         model.addAttribute("notificacionesUsuario", recientes);
-        model.addAttribute("notificacionesNoLeidas", notificaciones.contarNoLeidasDeUsuario(id));
+        model.addAttribute("notificacionesNoLeidas", contarNotificacionesNoLeidas(id));
         List<CategoriaLanding> categoriasLanding = new ArrayList<>();
         categoriasLanding.add(new CategoriaLanding(0, "Medicina General"));
         categoriasLanding.add(new CategoriaLanding(1, "Prevención & Estética"));
@@ -141,6 +144,8 @@ public class CuentaController {
             return "redirect:/login";
         }
         model.addAttribute("usuario", usuario);
+        model.addAttribute("hayCambioCorreoPendiente", cambioCorreo.tieneSolicitudPendiente(session));
+        model.addAttribute("correoPendiente", cambioCorreo.correoPendiente(session));
         model.addAttribute("fechaRegistroTexto", usuario.getFechaRegistro() == null ? null
                 : usuario.getFechaRegistro().format(DateTimeFormatter.ofPattern("MMMM 'de' yyyy", new Locale("es", "CO"))));
         model.addAttribute("fechaNacimientoTexto", usuario.getFechaNacimiento() == null ? ""
@@ -162,6 +167,43 @@ public class CuentaController {
         usuarios.guardar(current);
         session.setAttribute("usuarioNombre", current.getNombre());
         redirect.addFlashAttribute("mensaje", "Perfil actualizado.");
+        return "redirect:/cuenta/perfil";
+    }
+
+    @PostMapping("/perfil/correo/solicitar")
+    public String solicitarCambioCorreo(HttpSession session,
+            @org.springframework.web.bind.annotation.RequestParam("correoNuevo") String correoNuevo,
+            RedirectAttributes redirect) {
+        Usuario usuario = usuarios.buscarPorId(userId(session)).orElseThrow();
+        try {
+            cambioCorreo.solicitar(session, usuario.getIdUsuario(), usuario.getEmail(), correoNuevo);
+            redirect.addFlashAttribute("mensaje", "Enviamos un código de verificación al nuevo correo. Revisa también el correo no deseado.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        } catch (org.springframework.mail.MailException ex) {
+            log.warn("No se pudo enviar el código para cambiar el correo del usuario {}.", usuario.getIdUsuario(), ex);
+            redirect.addFlashAttribute("error", "No se pudo enviar el código: falta una conexión SMTP válida. Configura SMTP_* en IntelliJ o inicia con iniciar-petsuniverse.ps1.");
+        }
+        return "redirect:/cuenta/perfil";
+    }
+
+    @PostMapping("/perfil/correo/confirmar")
+    public String confirmarCambioCorreo(HttpSession session,
+            @org.springframework.web.bind.annotation.RequestParam("codigo") String codigo,
+            RedirectAttributes redirect) {
+        Usuario usuario = usuarios.buscarPorId(userId(session)).orElseThrow();
+        try {
+            String nuevoCorreo = cambioCorreo.confirmar(session, usuario.getIdUsuario(), codigo);
+            String correoAnterior = usuario.getEmail();
+            usuario.setEmail(nuevoCorreo);
+            usuarios.guardar(usuario);
+            cambioCorreo.notificarCambioCompletado(correoAnterior, nuevoCorreo);
+            redirect.addFlashAttribute("mensaje", "Correo actualizado y verificado correctamente.");
+        } catch (IllegalArgumentException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            redirect.addFlashAttribute("error", "No se pudo guardar ese correo. Comprueba que no esté registrado en otra cuenta.");
+        }
         return "redirect:/cuenta/perfil";
     }
 
@@ -209,6 +251,14 @@ public class CuentaController {
     private boolean tieneFotoPerfil(Integer id) {
         try { return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM usuario_foto_perfil WHERE usuario_id_usuario = ?)", Boolean.class, id)); }
         catch (DataAccessException ex) { return false; }
+    }
+
+    private long contarNotificacionesNoLeidas(Integer usuarioId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM notificacion n "
+                + "JOIN cita c ON c.id_cita = n.cita_id_cita "
+                + "JOIN Mascota m ON m.id_Mascota = c.Mascota_id_Mascota "
+                + "JOIN usuario u ON u.id_usuario = m.usuario_id_usuario "
+                + "WHERE u.id_usuario = ? AND u.estado = 1 AND n.leida = 0", Long.class, usuarioId);
     }
 
     @GetMapping("/mascotas")
@@ -399,7 +449,10 @@ public class CuentaController {
             @org.springframework.web.bind.annotation.PathVariable("id") Integer id) {
         Integer usuarioId = userId(session);
         if (usuarioId == null) return ResponseEntity.notFound().build();
-        notificaciones.marcarLeidaDeUsuario(id, usuarioId);
+        jdbc.update("UPDATE notificacion n "
+                + "JOIN cita c ON c.id_cita = n.cita_id_cita "
+                + "JOIN Mascota m ON m.id_Mascota = c.Mascota_id_Mascota "
+                + "SET n.leida = 1 WHERE n.id_notificacion = ? AND m.usuario_id_usuario = ?", id, usuarioId);
         return ResponseEntity.noContent().build();
     }
 

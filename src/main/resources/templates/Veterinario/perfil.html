@@ -15,7 +15,14 @@
     <div class="pu-vet-form-grid">
       <label>Nombre *<input class="form-control" type="text" th:field="*{nombre}" maxlength="45" autocomplete="given-name" required><small class="text-danger" th:errors="*{nombre}"></small></label>
       <label>Apellido *<input class="form-control" type="text" th:field="*{apellido}" maxlength="45" autocomplete="family-name" required><small class="text-danger" th:errors="*{apellido}"></small></label>
-      <label>Correo electrónico *<input class="form-control" type="email" th:field="*{email}" maxlength="45" autocomplete="email" required><small class="text-danger" th:errors="*{email}"></small></label>
+      <label class="pu-vet-email-field">Correo electrónico *
+        <span class="pu-vet-email-current-row">
+          <input id="correoActualVet" class="form-control" type="email" th:value="${usuarioActual.email}" readonly aria-readonly="true">
+          <button type="button" class="pu-email-change-trigger" data-bs-toggle="modal" data-bs-target="#modalCambioCorreoVet">Cambiar</button>
+        </span>
+        <input type="hidden" th:field="*{email}">
+        <small class="text-danger" th:errors="*{email}"></small>
+      </label>
       <label>Teléfono celular *<input class="form-control" type="tel" th:field="*{telefono}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required><small class="text-danger" th:errors="*{telefono}"></small></label>
       <label>Tipo de documento *<select class="form-select" th:field="*{tipoDocumentoId}" required><option value="">Selecciona un tipo</option><option th:each="tipo : ${tiposDocumento}" th:value="${tipo.idTipoDocumento}" th:text="${tipo.descripcion}"></option></select><small class="text-danger" th:errors="*{tipoDocumentoId}"></small></label>
       <label>Número de documento *<input class="form-control" type="text" th:field="*{documento}" maxlength="20" autocomplete="off" required><small class="text-danger" th:errors="*{documento}"></small></label>
@@ -30,7 +37,37 @@
     </section>
     <div class="pu-vet-form-actions"><button class="btn pu-vet-save-btn" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios</button></div>
   </form>
+  <div class="modal fade pu-email-change-modal" id="modalCambioCorreoVet" tabindex="-1" aria-labelledby="tituloCambioCorreoVet" aria-hidden="true" th:attr="data-auto-open=${hayCambioCorreoPendiente}">
+    <div class="modal-dialog modal-dialog-centered pu-email-change-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><span class="pu-email-modal-eyebrow"><i class="bi bi-shield-check me-1"></i>Seguridad de la cuenta</span><h2 class="modal-title" id="tituloCambioCorreoVet">Cambiar correo electrónico</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="pu-email-modal-current">Correo actual: <strong th:text="${usuarioActual.email}">correo@ejemplo.com</strong></p>
+          <form th:action="@{/panel-veterinario/perfil/correo/solicitar}" method="post" class="pu-email-modal-form">
+            <label for="correoNuevoVet" class="form-label">Nuevo correo electrónico</label>
+            <input id="correoNuevoVet" name="correoNuevo" type="email" class="form-control" maxlength="45" autocomplete="email" required placeholder="nombre@ejemplo.com" th:value="${hayCambioCorreoPendiente ? correoPendiente : ''}">
+            <button type="submit" class="btn pu-email-modal-submit"><i class="bi bi-send me-2" aria-hidden="true"></i><span th:text="${hayCambioCorreoPendiente} ? 'Reenviar código' : 'Enviar código'">Enviar código</span></button>
+          </form>
+          <div th:if="${hayCambioCorreoPendiente}" class="pu-email-verification-box">
+            <p>Enviamos un código a <strong th:text="${correoPendiente}">nuevo correo</strong>. Vence en 10 minutos.</p>
+            <form th:action="@{/panel-veterinario/perfil/correo/confirmar}" method="post" class="pu-email-modal-form">
+              <label for="codigoCorreoVet" class="form-label">Código de verificación</label>
+              <input id="codigoCorreoVet" name="codigo" class="form-control pu-email-code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="000000">
+              <button type="submit" class="btn pu-email-modal-submit"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Confirmar correo</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+  const emailModalVet = document.getElementById('modalCambioCorreoVet');
+  if (emailModalVet?.dataset.autoOpen === 'true') bootstrap.Modal.getOrCreateInstance(emailModalVet).show();
+</script>
 </body>
 </html>
